@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdditiveAtlas — SHA-256 Pinned Food Additive Regulatory Oracle (Open Agentic Web MVP 0.3)</title>
+  <meta name="description" content="Independent Open Agentic Web peer oracle comparing EU/EFSA, U.S./FDA, California AB 418/Prop 65, and WHO/JECFA statuses across 28 regulated food additives with SHA-256 integrity pinning." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assistant.css" />
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-pills">
+        <span class="pill">Open Agentic Web Peer Oracle · MVP Profile 0.3</span>
+        <span class="pill subtle" id="pin-badge">Verifying SHA-256 catalog pin…</span>
+      </div>
+      <h1>AdditiveAtlas</h1>
+      <p class="lead">
+        Independent, SHA-256 verifiable food additive regulatory oracle comparing <strong>EU / EFSA</strong>,
+        <strong>U.S. / FDA</strong>, <strong>California (AB 418 / AB 2316 / Prop 65)</strong>, and
+        <strong>WHO / IARC &amp; JECFA</strong> statuses. Callable by any Open Agentic Website via our public CORS Action Bridge (<code>callerOrigins: ["*"]</code>).
+      </p>
+      <div class="hero-actions">
+        <a href="https://taffy92.github.io/pantryguard-desk/" class="btn-primary">Partner Site: PantryGuard Desk ↗</a>
+        <a href="./data/catalog.json" class="btn-ghost">data/catalog.json ↗</a>
+        <a href="./data/catalog.sha256.json" class="btn-ghost">catalog.sha256.json ↗</a>
+        <a href="./additive_atlas.network.json" class="btn-ghost">additive_atlas.network.json ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Zero-Key Regulatory Lookup</span>
+          <h2>Search Any E-Number or Chemical Name</h2>
+        </div>
+        <button type="button" id="tamper-pin-btn" class="btn-secondary">Simulate 1-Byte Catalog Tamper</button>
+      </div>
+      <p id="tamper-pin-status" class="status-line"></p>
+      <form id="atlas-lookup-form" class="search-bar">
+        <input id="atlas-query" type="text" placeholder="Enter E-number or name (e.g. E171, Red 3, Potassium Bromate, E129, BHA, Aspartame)…" required />
+        <button type="submit" class="btn-primary">Look Up Regulation</button>
+      </form>
+      <div id="quick-codes" class="quick-row">
+        <button type="button" class="chip" data-code="E171">E171 Titanium Dioxide</button>
+        <button type="button" class="chip" data-code="E127">E127 Red 3</button>
+        <button type="button" class="chip" data-code="E924">E924 Potassium Bromate</button>
+        <button type="button" class="chip" data-code="E129">E129 Red 40</button>
+        <button type="button" class="chip" data-code="E250">E250 Sodium Nitrite</button>
+        <button type="button" class="chip" data-code="E951">E951 Aspartame</button>
+      </div>
+      <div id="lookup-output"></div>
+    </section>
+
+    <section class="card">
+      <span class="eyebrow">Deterministic Ingredient Screener</span>
+      <h2>Screen a Raw Ingredient List</h2>
+      <form id="atlas-screen-form" class="screen-form">
+        <textarea id="atlas-ingredients" rows="3" placeholder="e.g. Enriched bromated flour, sugar, titanium dioxide (E171), Red 40, BHA, sodium nitrite…"></textarea>
+        <button type="submit" class="btn-secondary">Screen Ingredients</button>
+      </form>
+      <div id="screen-output"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Cross-Border Regulatory Matrix</span>
+          <h2>EU / EFSA vs. U.S. / FDA vs. California Divergence Table</h2>
+        </div>
+        <div class="filters">
+          <label><input type="checkbox" id="filter-divergent" checked /> Divergent only</label>
+          <select id="filter-tier">
+            <option value="ALL">All Risk Tiers</option>
+            <option value="HIGH">HIGH Risk</option>
+            <option value="MODERATE">MODERATE Risk</option>
+            <option value="LOW">LOW Risk</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Additive</th>
+              <th>Tier</th>
+              <th>EU / EFSA</th>
+              <th>U.S. / FDA</th>
+              <th>California</th>
+            </tr>
+          </thead>
+          <tbody id="divergence-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="assistant" class="assistant card">
+      <span class="eyebrow">Open Agentic Web Runtime · Callable by Peers</span>
+      <h2>Ask AdditiveAtlas Oracle</h2>
+      <p>
+        Query the regulatory oracle in plain language or delegate live barcode &amp; FDA recall checks to
+        <strong>PantryGuard Desk</strong> across origins after a Consent Card.
+      </p>
+      <p class="assistant-note">Your messages and page tool results go to the LLM provider you configure below.</p>
+      <p id="assistant-status" role="status">Connecting AdditiveAtlas Oracle…</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        <strong>AdditiveAtlas</strong> · Open-Source (Apache-2.0) · Independent Open Agentic Web Peer Oracle paired with
+        <a href="https://taffy92.github.io/pantryguard-desk/">PantryGuard Desk</a>.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

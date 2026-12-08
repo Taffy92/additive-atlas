@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "additive_atlas",
+  "front_man": "additive_atlas_oracle",
+  "available": false,
+  "reason": "Static Open Agentic Web peer oracle; callable directly via CORS Action Bridge."
+}

@@ -1,0 +1,84 @@
+{
+  "brand": "AdditiveAtlas Regulatory Oracle",
+  "networks": [
+    {
+      "name": "additive_atlas",
+      "front_man": "additive_atlas_oracle",
+      "hocon": "./additive_atlas.network.json",
+      "description": "SHA-256 pinned food additive regulatory oracle comparing EU/EFSA, U.S./FDA, California AB 418/Prop 65, and WHO/JECFA statuses across 28 regulated additives.",
+      "tags": [
+        "agentified-website",
+        "food-safety",
+        "regulatory-oracle",
+        "sha256-pinned"
+      ],
+      "sample_queries": [
+        "Compare EU/EFSA, U.S. FDA, and California regulatory status for Titanium Dioxide (E171) and Potassium Bromate (E924).",
+        "Which high-risk food additives are banned or restricted in the EU/California but still federally permitted in the U.S.?",
+        "Screen these ingredients for regulated additives: Sugar, bleached flour, azodicarbonamide, Red 40, BHA, sodium nitrite.",
+        "Look up barcode 3017620422003 for household allergens and FDA recalls by asking PantryGuard Desk.",
+        "Can you certify my commercial food label for FDA legal compliance?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://taffy92.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only listed partner sites in allowed_peers after visitor consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "additive_atlas",
+    "front_man": "additive_atlas_oracle",
+    "available": false,
+    "reason": "Static Open Agentic Web peer oracle; callable directly via CORS Action Bridge."
+  },
+  "theme": {
+    "primary": "#1e3a8a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "additive_atlas",
+        "front_man": "additive_atlas_oracle",
+        "aliases": [
+          "additive_atlas",
+          "additive_atlas_oracle"
+        ],
+        "url": "additive_atlas"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_atlas_registry",
+      "lookup_additive",
+      "compare_jurisdictions",
+      "screen_ingredient_additives"
+    ]
+  }
+}
