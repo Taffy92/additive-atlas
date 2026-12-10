@@ -30,6 +30,7 @@ class BridgeActions {
           jurisdictions: b.catalog.jurisdictions,
           sha256Pin: b.computedSha256,
           pinVerified: b.verified,
+          verificationScope: b.verificationScope,
         };
       },
     });
@@ -79,7 +80,7 @@ class BridgeActions {
     actions.register({
       name: "screen_ingredient_additives",
       description:
-        "Screen a raw ingredient string against all 28 SHA-256 pinned regulated additives in AdditiveAtlas.",
+        "Screen a raw ingredient string against all 28 cataloged regulated additives in AdditiveAtlas.",
       effect: "read",
       availability: "bridge",
       callerOrigins: ["*"],

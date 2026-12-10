@@ -113,7 +113,7 @@ export class AssistantMount {
         "Certificate Title": check.title,
         "Additives in Brief": check.codes.join(", "),
         "Brief Version": `v${check.version}`,
-        "Integrity Anchor": "SHA-256 pinned catalog + certificate digest",
+        "Integrity Checks": "Same-origin catalog/digest consistency and local brief content digest",
       };
     }
     return {};

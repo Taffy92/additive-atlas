@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AdditiveAtlas — SHA-256 Pinned Food Additive Regulatory Oracle (Open Agentic Web MVP 0.3)</title>
-  <meta name="description" content="Independent Open Agentic Web peer oracle comparing EU/EFSA, U.S./FDA, California AB 418/Prop 65, and WHO/JECFA statuses across 28 regulated food additives with SHA-256 integrity pinning." />
+  <meta name="description" content="Independent Open Agentic Web peer oracle comparing EU/EFSA, U.S./FDA, California AB 418/Prop 65, and WHO/JECFA statuses across 28 regulated food additives with a same-origin SHA-256 catalog consistency check." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="assistant.css" />
@@ -16,14 +16,15 @@
     <div class="container">
       <div class="hero-pills">
         <span class="pill">Open Agentic Web Peer Oracle · MVP Profile 0.3</span>
-        <span class="pill subtle" id="pin-badge">Verifying SHA-256 catalog pin…</span>
+        <span class="pill subtle" id="pin-badge">Checking catalog against its published SHA-256 digest…</span>
       </div>
       <h1>AdditiveAtlas</h1>
       <p class="lead">
-        Independent, SHA-256 verifiable food additive regulatory oracle comparing <strong>EU / EFSA</strong>,
+        Food additive reference comparing <strong>EU / EFSA</strong>,
         <strong>U.S. / FDA</strong>, <strong>California (AB 418 / AB 2316 / Prop 65)</strong>, and
-        <strong>WHO / IARC &amp; JECFA</strong> statuses. Callable by any Open Agentic Website via our public CORS Action Bridge (<code>callerOrigins: ["*"]</code>).
+        <strong>WHO / IARC &amp; JECFA</strong> statuses, with regulatory citations and a dated catalog snapshot. Callable by any Open Agentic Website via our public CORS Action Bridge (<code>callerOrigins: ["*"]</code>).
       </p>
+      <p class="lead">The catalog and digest share a publishing origin. The check confirms they match. Brief exports carry an unsigned content digest.</p>
       <div class="hero-actions">
         <a href="https://taffy92.github.io/pantryguard-desk/" class="btn-primary">Partner Site: PantryGuard Desk ↗</a>
         <a href="./data/catalog.json" class="btn-ghost">data/catalog.json ↗</a>

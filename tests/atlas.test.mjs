@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { sha256Hex, lookupAdditive, compareJurisdictions, screenIngredientAdditives } from "../js/atlas-engine.js";
 import { App } from "../js/app.js";
+import { loadVerifiedCatalog } from "../js/catalog-loader.js";
 import { registerActions as registerSiteActions } from "../site-actions.js";
 import { registerActions as registerBridgeActions } from "../bridge/bridge-actions.js";
 
@@ -21,6 +22,17 @@ test("catalog.json matches published SHA-256 pin byte-for-byte", async () => {
   // 1-byte tamper must fail
   const tampered = await sha256Hex(raw + " ");
   assert.notEqual(tampered, pin.sha256);
+});
+
+test("same-origin catalog verification labels the digest scope and rejects mismatched content", async () => {
+  const catalog = fs.readFileSync(path.join(ROOT, "data", "catalog.json"), "utf8");
+  const digest = fs.readFileSync(path.join(ROOT, "data", "catalog.sha256.json"), "utf8");
+  const fetchFixture = (changed) => async (url) => new Response(url.endsWith(".sha256.json") ? digest : catalog + (changed ? " " : ""));
+  const bundle = await loadVerifiedCatalog("https://catalog.test/", fetchFixture(false));
+  assert.equal(bundle.verificationScope, "SAME_ORIGIN_DIGEST");
+  assert.equal(bundle.computedSha256, bundle.pin.sha256);
+  assert.equal(bundle.catalog.updated, bundle.pin.updated);
+  await assert.rejects(loadVerifiedCatalog("https://changed.test/", fetchFixture(true)), /integrity mismatch/);
 });
 
 test("lookupAdditive and compareJurisdictions return grounded multi-jurisdiction records", () => {

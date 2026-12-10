@@ -5,12 +5,12 @@
       "name": "additive_atlas",
       "front_man": "additive_atlas_oracle",
       "hocon": "./additive_atlas.network.json",
-      "description": "SHA-256 pinned food additive regulatory oracle comparing EU/EFSA, U.S./FDA, California AB 418/Prop 65, and WHO/JECFA statuses across 28 regulated additives.",
+      "description": "Food additive reference with a SHA-256 catalog consistency check comparing EU/EFSA, U.S./FDA, California AB 418/Prop 65, and WHO/JECFA statuses across 28 regulated additives.",
       "tags": [
         "agentified-website",
         "food-safety",
         "regulatory-oracle",
-        "sha256-pinned"
+        "sha256-consistency"
       ],
       "sample_queries": [
         "Compare EU/EFSA, U.S. FDA, and California regulatory status for Titanium Dioxide (E171) and Potassium Bromate (E924).",

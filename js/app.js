@@ -42,6 +42,7 @@ class AtlasPageController {
       jurisdictions: b.catalog.jurisdictions,
       sha256Pin: b.computedSha256,
       pinVerified: b.verified,
+      verificationScope: "SAME_ORIGIN_DIGEST",
       briefCodes: [...this.briefCodes],
       briefVersion: this.briefVersion,
       latestCertificate: this.certificates[0] || null,
@@ -146,7 +147,7 @@ function renderBriefPanel() {
               <span class="pill-small">${c.additives.length} additive(s)</span>
               <button type="button" class="btn-secondary btn-export-cert" data-idx="${idx}">Export JSON</button>
             </div>
-            <p class="citation">Certificate SHA-256: <code>${esc(c.certificateSha256.slice(0, 20))}…</code> · Catalog Pin: <code>${esc(c.catalogSha256.slice(0, 16))}…</code> · Issued: ${esc(c.issuedAt)}</p>
+            <p class="citation">Brief content digest: <code>${esc(c.certificateSha256.slice(0, 20))}…</code> · Catalog digest: <code>${esc(c.catalogSha256.slice(0, 16))}…</code> · Saved: ${esc(c.issuedAt)}</p>
           </article>`
         )
         .join("");
@@ -162,7 +163,7 @@ export const App = {
       const reg = await App.page.getRegistry();
       const pinEl = document.querySelector("#pin-badge");
       if (pinEl) {
-        pinEl.textContent = `SHA-256 Verified ✓ (${reg.sha256Pin.slice(0, 16)}…) · ${reg.additiveCount} Regulated Additives`;
+        pinEl.textContent = `Catalog matches published SHA-256 digest · Snapshot ${reg.updated} · ${reg.additiveCount} entries`;
       }
       renderDivergenceTable(await App.page.compareJurisdictions({ onlyDivergent: true, riskTier: "ALL" }));
       wireEvents();

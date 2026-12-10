@@ -1,16 +1,15 @@
 /**
- * Loads AdditiveAtlas's public regulatory catalog and cryptographically verifies its
- * SHA-256 digest against data/catalog.sha256.json (fail-closed on 1-byte tampering).
+ * Compares the public catalog with the SHA-256 digest published alongside it.
+ * The same-origin digest checks consistency. Publisher identity needs a separate trust source.
  */
 import { sha256Hex } from "./atlas-engine.js";
 
-let cached = null;
+const cache = new Map();
 
 export async function loadVerifiedCatalog(baseUrl = new URL("../", import.meta.url).href, fetchFn = globalThis.fetch) {
-  if (cached) return cached;
-
   const catalogUrl = new URL("data/catalog.json", baseUrl).href;
   const pinUrl = new URL("data/catalog.sha256.json", baseUrl).href;
+  if (cache.has(catalogUrl)) return cache.get(catalogUrl);
 
   const [catRes, pinRes] = await Promise.all([
     fetchFn(catalogUrl, { headers: { Accept: "application/json" } }),
@@ -27,18 +26,20 @@ export async function loadVerifiedCatalog(baseUrl = new URL("../", import.meta.u
   const verified = computedSha256 === pin.sha256;
   if (!verified) {
     throw new Error(
-      `SHA-256 integrity mismatch for catalog.json (expected ${pin.sha256}, got ${computedSha256}). Refusing untrusted catalog.`
+      `SHA-256 integrity mismatch for catalog.json (expected ${pin.sha256}, got ${computedSha256}). Refusing the inconsistent catalog.`
     );
   }
 
   const catalog = JSON.parse(rawCatalog);
-  cached = {
+  const verifiedCatalog = {
     catalog,
     pin,
     computedSha256,
     verified: true,
+    verificationScope: "SAME_ORIGIN_DIGEST",
     catalogUrl,
     pinUrl,
   };
-  return cached;
+  cache.set(catalogUrl, verifiedCatalog);
+  return verifiedCatalog;
 }

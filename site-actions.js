@@ -62,7 +62,7 @@ class SiteActions {
     return {
       name: "screen_ingredient_additives",
       description:
-        "Deterministically screen a raw food ingredient list against all 28 SHA-256 pinned additives in AdditiveAtlas, returning verbatim matches, highest risk tier, EU/US divergences, and citations.",
+        "Deterministically screen a raw food ingredient list against all 28 cataloged additives in AdditiveAtlas, returning verbatim matches, highest risk tier, EU/US divergences, and citations.",
       effect: "read",
       inputSchema: {
         type: "object",
