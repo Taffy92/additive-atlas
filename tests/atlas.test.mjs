@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { sha256Hex, lookupAdditive, compareJurisdictions, screenIngredientAdditives } from "../js/atlas-engine.js";
+import { App } from "../js/app.js";
 import { registerActions as registerSiteActions } from "../site-actions.js";
 import { registerActions as registerBridgeActions } from "../bridge/bridge-actions.js";
 
@@ -57,4 +58,41 @@ test("site-actions exposes 6 actions (including confirmed irreversible seal) and
     assert.equal(def.availability, "bridge");
     assert.deepEqual(def.callerOrigins, ["*"]);
   }
+});
+
+test("regulatory brief enforces optimistic version precondition and seals SHA-256 certificate", async () => {
+  const raw = fs.readFileSync(path.join(ROOT, "data", "catalog.json"), "utf8");
+  const pin = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "catalog.sha256.json"), "utf8"));
+  App.page.verifiedBundle = {
+    catalog: JSON.parse(raw),
+    pin,
+    computedSha256: await sha256Hex(raw),
+    verified: true,
+    catalogUrl: "data/catalog.json",
+    pinUrl: "data/catalog.sha256.json",
+  };
+  App.page.briefCodes = [];
+  App.page.briefVersion = 1;
+  App.page.certificates = [];
+
+  const add1 = await App.page.saveAdditiveToBrief({ code: "E171", action: "add" });
+  assert.equal(add1.ok, true);
+  assert.equal(add1.briefVersion, 2);
+
+  // Stale expectedVersion must be refused
+  const stale = await App.page.sealRegulatoryCertificate({ title: "Stale Cert", expectedVersion: 1 });
+  assert.equal(stale.ok, false);
+  assert.match(stale.reason, /mismatch/i);
+
+  // Fresh version succeeds with SHA-256 anchored certificate
+  const sealed = await App.page.sealRegulatoryCertificate({ title: "EU vs US Brief", expectedVersion: App.page.briefVersion });
+  assert.equal(sealed.ok, true);
+  assert.equal(sealed.count, 1);
+  assert.equal(sealed.catalogSha256, pin.sha256);
+  assert.equal(sealed.certificateSha256.length, 64);
+
+  // Confirm site.js wires custom confirmation dialog for irreversible seal action
+  const siteSrc = fs.readFileSync(path.join(ROOT, "site.js"), "utf8");
+  assert.ok(siteSrc.includes("seal_regulatory_certificate"));
+  assert.ok(siteSrc.includes("onActionConfirm"));
 });

@@ -126,9 +126,32 @@ class AtlasPageController {
 function renderBriefPanel() {
   if (typeof document === "undefined") return;
   const el = document.querySelector("#brief-status");
-  if (!el) return;
-  const latest = App.page.certificates[0];
-  el.textContent = `Brief (${App.page.briefCodes.length} additive(s), v${App.page.briefVersion}): ${App.page.briefCodes.join(", ") || "empty"}${latest ? ` · Latest Cert: ${latest.certId} (SHA-256 ${latest.certificateSha256.slice(0, 12)}…)` : ""}`;
+  if (el) {
+    const latest = App.page.certificates[0];
+    el.textContent = `Brief (${App.page.briefCodes.length} additive(s), v${App.page.briefVersion}): ${App.page.briefCodes.join(", ") || "empty"}${latest ? ` · Latest Cert: ${latest.certId} (SHA-256 ${latest.certificateSha256.slice(0, 12)}…)` : ""}`;
+  }
+  const certBox = document.querySelector("#cert-output");
+  if (certBox) {
+    if (!App.page.certificates.length) {
+      certBox.innerHTML = "";
+    } else {
+      certBox.innerHTML = App.page.certificates
+        .slice(0, 5)
+        .map(
+          (c, idx) => `
+          <article class="additive-card">
+            <div class="card-top">
+              <strong>${esc(c.title)}</strong>
+              <code>${esc(c.certId)}</code>
+              <span class="pill-small">${c.additives.length} additive(s)</span>
+              <button type="button" class="btn-secondary btn-export-cert" data-idx="${idx}">Export JSON</button>
+            </div>
+            <p class="citation">Certificate SHA-256: <code>${esc(c.certificateSha256.slice(0, 20))}…</code> · Catalog Pin: <code>${esc(c.catalogSha256.slice(0, 16))}…</code> · Issued: ${esc(c.issuedAt)}</p>
+          </article>`
+        )
+        .join("");
+    }
+  }
 }
 
 export const App = {
@@ -167,6 +190,7 @@ function renderLookupCards(res) {
           <span class="pill-small">${esc(a.category)}</span>
           ${a.divergence ? `<span class="pill-div">EU / US Divergence</span>` : ""}
           ${a.infantRestricted ? `<span class="pill-small">Infant Restricted</span>` : ""}
+          <button type="button" class="btn-secondary btn-add-brief" data-code="${esc(a.code)}" style="margin-left:auto;">+ Add to Brief</button>
         </div>
         <dl class="jurisdiction-grid">
           <div><dt>EU / EFSA</dt><dd>${esc(a.euStatus)}</dd></div>
@@ -269,6 +293,34 @@ function wireEvents() {
           ? `✗ 1-byte mutation caught! Expected ${b.pin.sha256.slice(0, 14)}…, got ${badHash.slice(0, 14)}… (Fail-closed verified)`
           : "Unexpected match";
     }
+  });
+
+  document.querySelector("#lookup-output")?.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".btn-add-brief");
+    if (!btn) return;
+    const res = await App.page.saveAdditiveToBrief({ code: btn.dataset.code, action: "add" });
+    if (res.ok) btn.textContent = "In Brief ✓";
+  });
+
+  document.querySelector("#seal-cert-btn")?.addEventListener("click", async () => {
+    const title = document.querySelector("#brief-title-input")?.value.trim() || "Additive Regulatory Brief";
+    const res = await App.page.sealRegulatoryCertificate({ title, expectedVersion: App.page.briefVersion });
+    const el = document.querySelector("#brief-status");
+    if (!res.ok && el) el.textContent = res.reason;
+  });
+
+  document.querySelector("#cert-output")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".btn-export-cert");
+    if (!btn) return;
+    const cert = App.page.certificates[Number(btn.dataset.idx)];
+    if (!cert) return;
+    const blob = new Blob([JSON.stringify(cert, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${cert.certId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   });
 }
 
