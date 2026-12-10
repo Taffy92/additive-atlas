@@ -43,10 +43,11 @@ test("screenIngredientAdditives detects multiple additives and computes highest 
   assert.ok(res.euUsDivergenceCount >= 3);
 });
 
-test("site-actions and bridge-actions expose 4 public read-only actions with callerOrigins *", () => {
+test("site-actions exposes 6 actions (including confirmed irreversible seal) and bridge exposes 4 public reads", () => {
   const siteDefs = [];
   registerSiteActions({ register: (d) => siteDefs.push(d) });
-  assert.equal(siteDefs.length, 4);
+  assert.equal(siteDefs.length, 6);
+  assert.equal(siteDefs.find((d) => d.name === "seal_regulatory_certificate")?.effect, "irreversible");
 
   const bridgeDefs = [];
   registerBridgeActions({ register: (d) => bridgeDefs.push(d) });

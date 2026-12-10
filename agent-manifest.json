@@ -78,7 +78,9 @@
       "get_atlas_registry",
       "lookup_additive",
       "compare_jurisdictions",
-      "screen_ingredient_additives"
+      "screen_ingredient_additives",
+      "save_additive_to_brief",
+      "seal_regulatory_certificate"
     ]
   }
 }

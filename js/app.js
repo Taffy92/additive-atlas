@@ -18,6 +18,9 @@ function tierClass(tier) {
 class AtlasPageController {
   constructor() {
     this.verifiedBundle = null;
+    this.briefCodes = [];
+    this.briefVersion = 1;
+    this.certificates = [];
   }
 
   async ensureLoaded() {
@@ -39,6 +42,9 @@ class AtlasPageController {
       jurisdictions: b.catalog.jurisdictions,
       sha256Pin: b.computedSha256,
       pinVerified: b.verified,
+      briefCodes: [...this.briefCodes],
+      briefVersion: this.briefVersion,
+      latestCertificate: this.certificates[0] || null,
       catalogUrl: b.catalogUrl,
       pinUrl: b.pinUrl,
       partnerSites: [
@@ -66,6 +72,63 @@ class AtlasPageController {
     const b = await this.ensureLoaded();
     return screenIngredientAdditives(b.catalog, ingredientsText);
   }
+
+  async saveAdditiveToBrief({ code, action = "add" }) {
+    const b = await this.ensureLoaded();
+    const norm = String(code || "").trim().toUpperCase();
+    const entry = b.catalog.additives.find((a) => a.code.toUpperCase() === norm);
+    if (!entry) {
+      return { ok: false, reason: `Unknown additive code "${code}".` };
+    }
+    if (action === "remove") {
+      const before = this.briefCodes.length;
+      this.briefCodes = this.briefCodes.filter((c) => c !== entry.code);
+      if (this.briefCodes.length === before) return { ok: false, reason: `${entry.code} is not in the brief.` };
+      this.briefVersion += 1;
+      renderBriefPanel();
+      return { ok: true, action: "removed", briefCodes: [...this.briefCodes], briefVersion: this.briefVersion };
+    }
+    if (!this.briefCodes.includes(entry.code)) {
+      this.briefCodes.push(entry.code);
+    }
+    this.briefVersion += 1;
+    renderBriefPanel();
+    return { ok: true, action: "added", code: entry.code, name: entry.name, briefCodes: [...this.briefCodes], briefVersion: this.briefVersion };
+  }
+
+  checkSealCertificate({ title, expectedVersion } = {}) {
+    const cleanTitle = String(title || "").trim();
+    if (!cleanTitle) return { ok: false, reason: "Provide a short title for the regulatory citation certificate." };
+    if (!this.briefCodes.length) return { ok: false, reason: "Add at least one additive to your regulatory brief first." };
+    if (typeof expectedVersion !== "number" || expectedVersion !== this.briefVersion) {
+      return { ok: false, reason: `Brief version mismatch (got ${expectedVersion}, current is ${this.briefVersion}).` };
+    }
+    return { ok: true, title: cleanTitle, codes: [...this.briefCodes], version: this.briefVersion };
+  }
+
+  async sealRegulatoryCertificate({ title, expectedVersion }) {
+    const check = this.checkSealCertificate({ title, expectedVersion });
+    if (!check.ok) return check;
+    const b = await this.ensureLoaded();
+    const items = b.catalog.additives.filter((a) => this.briefCodes.includes(a.code));
+    const certId = `AA-${Date.now().toString(36).toUpperCase()}`;
+    const issuedAt = new Date().toISOString();
+    const payload = { certId, title: check.title, issuedAt, catalogSha256: b.computedSha256, additives: items.map((a) => ({ code: a.code, name: a.name, riskTier: a.riskTier, euStatus: a.euStatus, usStatus: a.usStatus, citation: a.citation })) };
+    const digest = await sha256Hex(JSON.stringify(payload));
+    const cert = { ...payload, certificateSha256: digest };
+    this.certificates.unshift(cert);
+    this.briefVersion += 1;
+    renderBriefPanel();
+    return { ok: true, certId, issuedAt, certificateSha256: digest, catalogSha256: b.computedSha256, count: items.length, briefVersion: this.briefVersion };
+  }
+}
+
+function renderBriefPanel() {
+  if (typeof document === "undefined") return;
+  const el = document.querySelector("#brief-status");
+  if (!el) return;
+  const latest = App.page.certificates[0];
+  el.textContent = `Brief (${App.page.briefCodes.length} additive(s), v${App.page.briefVersion}): ${App.page.briefCodes.join(", ") || "empty"}${latest ? ` · Latest Cert: ${latest.certId} (SHA-256 ${latest.certificateSha256.slice(0, 12)}…)` : ""}`;
 }
 
 export const App = {
