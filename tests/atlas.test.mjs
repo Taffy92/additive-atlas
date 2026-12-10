@@ -44,6 +44,20 @@ test("screenIngredientAdditives detects multiple additives and computes highest 
   assert.ok(res.euUsDivergenceCount >= 3);
 });
 
+test("exact E-number variants take precedence over aliases without merging distinct codes", () => {
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "catalog.json"), "utf8"));
+  for (const term of ["E171", "E 171", "E-171", "E 250"]) {
+    assert.equal(lookupAdditive(catalog, term).ok, true);
+    assert.equal(screenIngredientAdditives(catalog, term).hitCount, 1);
+  }
+  for (const term of ["caramel color (E150a)", "sulfite ammonia caramel (E150a)", "E223", "sodium metabisulfite (E223)", "carrageenan (E407a)", "E171a", "feature171"]) {
+    assert.equal(lookupAdditive(catalog, term).ok, false);
+    assert.equal(screenIngredientAdditives(catalog, term).hitCount, 0);
+  }
+  const mixed = screenIngredientAdditives(catalog, "E-171 and aspartame, E 150d");
+  assert.deepEqual(new Set(mixed.hits.map(item => item.code)), new Set(["E171", "E951", "E150d"]));
+});
+
 test("site-actions exposes 6 actions (including confirmed irreversible seal) and bridge exposes 4 public reads", () => {
   const siteDefs = [];
   registerSiteActions({ register: (d) => siteDefs.push(d) });

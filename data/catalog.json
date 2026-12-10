@@ -1,6 +1,6 @@
 {
   "schema": "additive-atlas-catalog/v1",
-  "updated": "2026-12-08",
+  "updated": "2026-12-10",
   "jurisdictions": ["EU_EFSA", "US_FDA", "CALIFORNIA", "WHO_JECFA_IARC"],
   "additives": [
     {
@@ -302,7 +302,7 @@
       "name": "Sulfite Ammonia Caramel (Class IV)",
       "category": "Caramel Color",
       "riskTier": "LOW",
-      "aliases": ["e150d", "caramel color", "caramel colour", "sulfite ammonia caramel"],
+      "aliases": ["e150d", "sulfite ammonia caramel"],
       "euStatus": "PERMITTED (EFSA group ADI 300 mg/kg bw/day; 4-MEI capped at 250 mg/kg)",
       "usStatus": "PERMITTED (21 CFR 73.85)",
       "caStatus": "Prop 65 warning threshold for 4-MEI (>29 mcg/day NSRL)",
@@ -327,10 +327,10 @@
     },
     {
       "code": "E220",
-      "name": "Sulfur Dioxide / Sulfites",
+      "name": "Sulfur Dioxide",
       "category": "Preservative / Antioxidant",
       "riskTier": "MODERATE",
-      "aliases": ["e220", "sulfur dioxide", "sulphur dioxide", "e221", "e222", "e223", "e224", "sodium metabisulfite"],
+      "aliases": ["e220", "sulfur dioxide", "sulphur dioxide"],
       "euStatus": "MANDATORY ALLERGEN LABELING above 10 mg/kg (EU Reg. 1169/2011)",
       "usStatus": "MANDATORY LABELING above 10 ppm (21 CFR 101.100); banned on fresh produce",
       "caStatus": "Subject to federal labeling",
@@ -344,7 +344,7 @@
       "name": "Carrageenan",
       "category": "Thickener / Stabilizer",
       "riskTier": "LOW",
-      "aliases": ["e407", "carrageenan", "processed eucheuma seaweed", "e407a"],
+      "aliases": ["e407", "carrageenan"],
       "euStatus": "PERMITTED (prohibited in EU infant formula <16 weeks; temp ADI 75 mg/kg)",
       "usStatus": "PERMITTED (21 CFR 172.620; permitted in US infant formula)",
       "caStatus": "Permitted under federal limits",

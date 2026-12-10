@@ -12,13 +12,20 @@ export async function sha256Hex(text) {
     .join("");
 }
 
+const E_NUMBER = /(?<![\p{L}\p{N}_])e[ \t-]*(\d{3,4}[a-z]?)(?![\p{L}\p{N}_])/giu;
+
+function explicitCodes(text) {
+  return new Map([...text.matchAll(E_NUMBER)].map(([term, number]) => [`e${number.toLowerCase()}`, term]));
+}
+
 export function lookupAdditive(catalog, query) {
   const cleaned = String(query || "").trim().toLowerCase();
   if (!cleaned) {
     return { ok: false, reason: "Provide an E-number (e.g. E171, E129, E924) or additive name." };
   }
+  const codes = explicitCodes(cleaned);
   const matches = (catalog?.additives || []).filter((item) => {
-    if (item.code.toLowerCase() === cleaned) return true;
+    if (codes.size) return codes.has(item.code.toLowerCase());
     if (item.name.toLowerCase().includes(cleaned)) return true;
     return (item.aliases || []).some((a) => a.toLowerCase() === cleaned || a.toLowerCase().includes(cleaned));
   });
@@ -68,12 +75,15 @@ export function screenIngredientAdditives(catalog, ingredientsText) {
   if (!text) {
     return { ok: false, reason: "Provide an ingredient string to screen for regulated additives." };
   }
-  const lower = text.toLowerCase();
+  const fragments = text.split(/[,;\n]|\band\b/i).map(content => ({ content, codes: explicitCodes(content) }));
   const hits = [];
   for (const item of catalog?.additives || []) {
-    const matchedAlias = (item.aliases || []).find((alias) => {
-      const re = new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
-      return re.test(lower);
+    const code = item.code.toLowerCase();
+    const exact = fragments.find(({ codes }) => codes.has(code));
+    const matchedAlias = exact?.codes.get(code) || (item.aliases || []).find(alias => {
+      const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`\\b${escaped}\\b`, "i");
+      return fragments.some(({ content, codes }) => codes.size === 0 && re.test(content));
     });
     if (matchedAlias) {
       hits.push({

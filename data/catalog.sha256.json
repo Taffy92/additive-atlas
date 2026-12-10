@@ -1,8 +1,8 @@
 {
   "schema": "additive-atlas-pin/v1",
   "file": "data/catalog.json",
-  "sha256": "7c54624c00739e51485bd1f5e432bcad931cd9f92676db186b9141c61294ac3a",
-  "byteLength": 17693,
+  "sha256": "c05ad3d28649ad41bbb06f1e16542b672cfa390c1163015641fd1d1911b28d24",
+  "byteLength": 17552,
   "additiveCount": 28,
-  "updated": "2026-12-08"
+  "updated": "2026-12-10"
 }
