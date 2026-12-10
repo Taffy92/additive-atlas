@@ -16,7 +16,7 @@ class BridgeActions {
         "Read AdditiveAtlas's SHA-256 verified catalog metadata, total additives, EU/US divergence count, jurisdictions, and partner links.",
       effect: "read",
       availability: "bridge",
-      callerOrigins: BridgeActions.EVERY_SITE,
+      callerOrigins: ["*"],
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: async () => {
         const b = await loadVerifiedCatalog(SITE_BASE);
@@ -40,7 +40,7 @@ class BridgeActions {
         "Look up a food additive by E-number (e.g. E171, E127, E129, E924) or common name across EU/EFSA, U.S./FDA, California AB 418, and WHO/JECFA.",
       effect: "read",
       availability: "bridge",
-      callerOrigins: BridgeActions.EVERY_SITE,
+      callerOrigins: ["*"],
       inputSchema: {
         type: "object",
         additionalProperties: false,
@@ -61,7 +61,7 @@ class BridgeActions {
         "List additives where EU/EFSA, U.S./FDA, and California regulatory statuses diverge, optionally filtered by risk tier.",
       effect: "read",
       availability: "bridge",
-      callerOrigins: BridgeActions.EVERY_SITE,
+      callerOrigins: ["*"],
       inputSchema: {
         type: "object",
         additionalProperties: false,
@@ -82,7 +82,7 @@ class BridgeActions {
         "Screen a raw ingredient string against all 28 SHA-256 pinned regulated additives in AdditiveAtlas.",
       effect: "read",
       availability: "bridge",
-      callerOrigins: BridgeActions.EVERY_SITE,
+      callerOrigins: ["*"],
       inputSchema: {
         type: "object",
         additionalProperties: false,
